@@ -381,3 +381,187 @@ No. Extension methods are **not inherited** like instance methods. They're synta
 They’re **compiled as static methods**. The compiler converts instance-style calls like `myList.CustomMethod()` into `CustomExtensions.CustomMethod(myList)`.
 
 ---
+
+---
+
+## ✅ Generics – Questions & Answers
+
+
+## 🟢 **Beginner-Level Questions**
+
+### 1. **What are generics in C# and why are they used?**
+
+**Answer:**
+Generics allow you to define classes, methods, and interfaces with a placeholder for data types. They're used to create reusable, type-safe code and to avoid boxing/unboxing of value types.
+
+---
+
+### 2. **What is the syntax for a generic class or method?**
+
+**Answer:**
+
+```csharp
+public class Box<T> { public T Value; }
+public void Swap<T>(ref T a, ref T b) { ... }
+```
+
+---
+
+### 3. **What is the difference between a generic method and a generic class?**
+
+**Answer:**
+
+* Generic **method** allows type parameterization at method level.
+* Generic **class** defines type parameters that are consistent across all methods/fields in that class.
+
+---
+
+## 🟡 **Intermediate-Level Questions**
+
+### 4. **What are generic constraints? Give examples.**
+
+**Answer:**
+They limit the types that can be used with a generic type.
+
+```csharp
+where T : class
+where T : new()
+where T : BaseClass
+where T : IInterface
+```
+
+---
+
+### 5. **What is the difference between `where T : class` and `where T : struct`?**
+
+**Answer:**
+
+* `class`: restricts T to reference types
+* `struct`: restricts T to value types (non-nullable)
+
+---
+
+### 6. **What is variance (`in`, `out`) in C# generics?**
+
+**Answer:**
+
+* `out` (covariant): used for return types, allows assignment from derived to base.
+* `in` (contravariant): used for input types, allows assignment from base to derived.
+
+---
+
+### 7. **Can a generic class implement a non-generic interface?**
+
+**Answer:**
+Yes. Example:
+
+```csharp
+public class MyClass<T> : IDisposable
+{
+    public void Dispose() { ... }
+}
+```
+
+---
+
+### 8. **Can a generic method be inside a non-generic class?**
+
+**Answer:**
+Yes. Example:
+
+```csharp
+public class Utility
+{
+    public static void Print<T>(T item) => Console.WriteLine(item);
+}
+```
+
+---
+
+## 🔴 **Advanced-Level Questions**
+
+### 9. **What happens behind the scenes with generics and JIT compilation?**
+
+**Answer:**
+The JIT generates a **specific version** of the method/class for each value type (e.g., `int`, `double`), but **reuses the same version** for reference types.
+
+---
+
+### 10. **What is code bloat in the context of generics?**
+
+**Answer:**
+When the JIT generates multiple versions of the same generic code for different value types, it increases memory usage — this is called code bloat.
+
+---
+
+### 11. **Can you create a generic delegate?**
+
+**Answer:**
+Yes.
+
+```csharp
+public delegate TOutput Transformer<TInput, TOutput>(TInput input);
+```
+
+---
+
+### 12. **Can you use reflection with generics?**
+
+**Answer:**
+Yes. Example:
+
+```csharp
+var type = typeof(List<>).MakeGenericType(typeof(string));
+var instance = Activator.CreateInstance(type);
+```
+
+---
+
+### 13. **How would you design a generic repository pattern using constraints?**
+
+**Answer:**
+
+```csharp
+public interface IEntity { int Id { get; set; } }
+
+public class Repository<T> where T : class, IEntity, new()
+{
+    public void Add(T item) { ... }
+    public T Get(int id) { ... }
+}
+```
+
+---
+
+### 14. **What is the difference between `List<object>` and `List<dynamic>`?**
+
+**Answer:**
+
+* `List<object>` stores any type, but you must cast.
+* `List<dynamic>` defers type checking to runtime (may fail at runtime).
+
+---
+
+### 15. **Why can't generic classes be static in C#?**
+
+**Answer:**
+Generic types are **instantiated at runtime** with specific type parameters. `static` classes are meant to be globally available and not instantiated, hence the two conflict.
+
+---
+
+## 👨‍💻 Behavioral/Design Questions
+
+* 🔹 *Have you used generics in production code? For what purpose?*
+* 🔹 *Can you explain a time when using generics helped reduce duplication or improved type safety?*
+* 🔹 *How would you implement a generic caching system or in-memory store?*
+
+---
+
+## 🧪 Bonus: Whiteboard Challenges
+
+1. **Implement a generic Stack<T> class from scratch.**
+2. **Write a method that finds the max value in a `List<T>` where T : IComparable.**
+3. **Design a generic object pool (like `ObjectPool<T>`) to reuse objects efficiently.**
+
+---
+
