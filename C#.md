@@ -252,3 +252,132 @@ Interfaces are preferred for DI because they promote loose coupling. Abstract cl
 LSP states that subclasses should be replaceable for their base types without altering behavior. Interfaces help enforce this because they clearly define contracts. Abstract classes risk violating LSP if they include behavior that derived classes can't honor.
 
 ---
+
+
+---
+
+## ✅ STATIC CLASSES – Questions & Answers
+
+### 1. **What is a static class in C#?**
+
+A static class is a class that cannot be instantiated and can only contain static members. It’s used to group related utility or helper methods.
+
+---
+
+### 2. **Can you instantiate a static class?**
+
+No, static classes cannot be instantiated because they don't have instance constructors and are meant to be accessed directly via the class name.
+
+---
+
+### 3. **What members can a static class contain?**
+
+Only static members: static methods, static properties, static fields, and static constructors.
+
+---
+
+### 4. **How is a static class different from a singleton?**
+
+* A **static class** can't implement interfaces or maintain state across instances (since no instances exist).
+* A **singleton** is a class that allows only one instance and can implement interfaces and maintain instance state.
+
+---
+
+### 5. **Can a static class have a constructor?**
+
+Yes, but only a **static constructor**. It is called automatically once, before any static members are accessed. It cannot take parameters or be called manually.
+
+---
+
+### 6. **Can a static class implement interfaces?**
+
+No. Since it can't be instantiated, it can't participate in polymorphism or implement interfaces.
+
+---
+
+### 7. **Are static members thread-safe?**
+
+Not by default. You must implement your own thread-safety (e.g., using locks) when sharing static data across threads.
+
+---
+
+---
+
+## ✅ EXTENSION METHODS – Questions & Answers
+
+### 1. **What is an extension method in C#?**
+
+An extension method allows you to "add" new methods to existing types without modifying or inheriting from them.
+
+---
+
+### 2. **How do you define an extension method?**
+
+* Must be in a static class.
+* Must be a static method.
+* First parameter must use the `this` keyword to specify the type being extended.
+
+```csharp
+public static class StringExtensions
+{
+    public static bool IsNullOrEmpty(this string str)
+    {
+        return string.IsNullOrEmpty(str);
+    }
+}
+```
+
+---
+
+### 3. **Can you override existing methods using extension methods?**
+
+No. Extension methods are **not true overrides**. If an instance method exists with the same signature, the instance method will always take precedence.
+
+---
+
+### 4. **Can you define extension methods for interfaces?**
+
+Yes. This is useful for adding behavior to all implementations of an interface without modifying them.
+
+```csharp
+public static class IEnumerableExtensions
+{
+    public static int CountSafe<T>(this IEnumerable<T> source)
+    {
+        return source?.Count() ?? 0;
+    }
+}
+```
+
+---
+
+### 5. **What happens if two extension methods with the same signature are in scope?**
+
+It results in a **compiler ambiguity error**. You must resolve the conflict by specifying the namespace explicitly.
+
+---
+
+### 6. **Can extension methods have optional parameters?**
+
+Yes. Like any method, extension methods can have optional parameters.
+
+```csharp
+public static void Print(this string message, bool upperCase = false)
+{
+    Console.WriteLine(upperCase ? message.ToUpper() : message);
+}
+```
+
+---
+
+### 7. **Are extension methods inherited?**
+
+No. Extension methods are **not inherited** like instance methods. They're syntactic sugar and resolved at compile time, not runtime.
+
+---
+
+### 8. **How do extension methods work under the hood?**
+
+They’re **compiled as static methods**. The compiler converts instance-style calls like `myList.CustomMethod()` into `CustomExtensions.CustomMethod(myList)`.
+
+---
