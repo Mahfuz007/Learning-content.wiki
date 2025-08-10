@@ -565,3 +565,114 @@ Generic types are **instantiated at runtime** with specific type parameters. `st
 
 ---
 
+
+---
+
+# ✅ **LINQ internals (IEnumerable<T> vs IQueryable<T>) – INTERVIEW QUESTIONS WITH ANSWERS**
+
+Here are some **common and advanced interview questions** related to `IEnumerable<T>` vs `IQueryable<T>` in C# and LINQ. These are useful for both junior and senior-level C#/.NET developer interviews.
+
+---
+
+## 🟢 **Basic Interview Questions**
+
+### 1. **What is the difference between `IEnumerable<T>` and `IQueryable<T>`?**
+
+* Expectation: You should explain in terms of **execution context (in-memory vs remote)**, **expression trees**, and **deferred execution**.
+
+---
+
+### 2. **When would you choose `IQueryable<T>` over `IEnumerable<T>`?**
+
+* Answer: When working with remote data sources (like Entity Framework or LINQ to SQL), to ensure that filtering and other operations are translated into SQL and executed on the server side.
+
+---
+
+### 3. **Does `IEnumerable<T>` support deferred execution?**
+
+* Answer: Yes. Like `IQueryable<T>`, LINQ methods on `IEnumerable<T>` use deferred execution (until enumeration).
+
+---
+
+### 4. **What happens if you call `.ToList()` on an `IQueryable<T>` before applying filters like `.Where()`?**
+
+* Answer: The entire dataset is fetched into memory **before** filtering, which can cause **performance issues**.
+
+---
+
+### 5. **What are some common LINQ methods that return `IEnumerable<T>`?**
+
+* Examples: `Where`, `Select`, `OrderBy`, `GroupBy`, `Take`, `Skip` — when applied on `List<T>`, `Array`, etc.
+
+---
+
+## 🟡 **Intermediate-Level Questions**
+
+### 6. **How does LINQ-to-SQL translate an `IQueryable<T>` expression into SQL?**
+
+* Answer: By building **expression trees** and passing them to a **query provider** (e.g., EF Core’s provider), which interprets and converts the expression tree into a SQL command.
+
+---
+
+### 7. **What is an expression tree in the context of `IQueryable<T>`?**
+
+* Answer: It’s a data structure representing code in a tree-like format. LINQ providers parse this tree to understand what the query intends to do.
+
+---
+
+### 8. **Can you use all LINQ methods on both `IEnumerable<T>` and `IQueryable<T>`?**
+
+* Answer: No. Some LINQ methods like `AsEnumerable()`, `ToList()`, etc., are specific to `IEnumerable<T>`. Others like `Include()` (Entity Framework) are available only on `IQueryable<T>`.
+
+---
+
+### 9. **Is `IQueryable<T>` always more performant than `IEnumerable<T>`?**
+
+* Answer: Not necessarily. If the query is poorly structured (e.g., calling `.ToList()` too early), it might fetch unnecessary data, negating any benefits.
+
+---
+
+### 10. **What’s the risk of using client-side evaluation (`IEnumerable<T>`) on large datasets?**
+
+* Answer: It can **load large amounts of data into memory**, causing performance issues and potentially even out-of-memory exceptions.
+
+---
+
+## 🔴 **Advanced/Deep Dive Questions**
+
+### 11. **How does LINQ’s deferred execution work under the hood for `IEnumerable<T>`?**
+
+* Answer: The query creates an enumerator which lazily fetches the next value only when requested (`MoveNext()`), not before.
+
+---
+
+### 12. **Explain the role of the LINQ query provider with `IQueryable<T>`.**
+
+* Answer: The provider (e.g., EF’s `IQueryProvider`) interprets the expression tree and executes the query (usually by translating it into SQL or another query language).
+
+---
+
+### 13. **How would you optimize a LINQ query using `IQueryable<T>` in Entity Framework?**
+
+* Mention:
+
+  * Applying filters (`Where`) **before** `ToList()`
+  * Using `Select` to limit fields (projection)
+  * Avoiding client-side functions in the query
+  * Using `Include()` wisely for eager loading
+
+---
+
+### 14. **What happens when you mix `IQueryable<T>` and `IEnumerable<T>` in a single LINQ query?**
+
+* Answer: The query switches to in-memory execution at the point of conversion (`AsEnumerable()`, `ToList()`, etc.), and **all subsequent operations happen in memory**, which might break performance expectations.
+
+---
+
+### 15. **Can you write your own LINQ provider to support `IQueryable<T>`?**
+
+* Answer: Yes, but it’s complex. You’d need to implement `IQueryProvider`, parse expression trees, and handle translation to a specific backend (e.g., SQL, XML, API calls).
+
+---
+
+
