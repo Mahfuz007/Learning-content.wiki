@@ -675,4 +675,76 @@ Here are some **common and advanced interview questions** related to `IEnumerabl
 
 ---
 
+---
+
+# ✅ **Expression trees & lambda compilation**
+
+ **1. Difference Between `Func<T>` and `Expression<Func<T>>`**
+
+* `Func<T>` is a delegate (executable code).
+* `Expression<Func<T>>` is a data structure (non-executable until compiled).
+
+**Why it matters:**
+In LINQ to Objects, both work. But in LINQ to SQL or EF, `Expression<Func<T>>` is needed so the query provider can inspect and translate the expression tree into SQL.
+
+
+ **2. Common Real-World Use Case Questions**
+
+> **"Why would you use expression trees over delegates?"**
+
+**Answer:**
+If you need to analyze, translate, or transform the logic before executing it. For example, in Entity Framework, expressions are converted into SQL queries.
+
+
+ **3. Can You Build a Predicate Dynamically?**
+
+
+
+```csharp
+Expression<Func<Person, bool>> BuildPredicate(string name)
+{
+    var param = Expression.Parameter(typeof(Person), "p");
+    var property = Expression.Property(param, "Name");
+    var constant = Expression.Constant(name);
+    var equals = Expression.Equal(property, constant);
+    return Expression.Lambda<Func<Person, bool>>(equals, param);
+}
+```
+
+Then compile and use:
+
+```csharp
+var predicate = BuildPredicate("Alice").Compile();
+var result = predicate(new Person { Name = "Alice" }); // true
+```
+
+ **4. Can Expression Trees Represent Any Code?**
+
+**No.** Expression trees in C# (prior to C# 10) can only represent **a subset** of C# constructs — mostly those that are valid inside a lambda expression.
+
+You **can’t** use things like:
+
+* Loops (e.g., `for`, `while`)
+* Statements (e.g., `if`, `return`, `try-catch`)
+* Unsafe code, local functions, etc.
+
+Though with libraries like [[System.Linq.Expressions v5+](https://github.com/dotnet/runtime/issues/18368)](https://github.com/dotnet/runtime/issues/18368), and newer C# features, there's more support for richer constructs.
+
+---
+
+ **5. LINQ and Expression Trees**
+
+When you write this:
+
+```csharp
+people.Where(p => p.Name == "Alice")
+```
+
+If `people` is an `IEnumerable<Person>`, the lambda is compiled and run in memory.
+
+If `people` is an `IQueryable<Person>`, the lambda is captured as an expression tree and **translated to SQL or other backend language** by the LINQ provider.
+
+---
+
+
 
