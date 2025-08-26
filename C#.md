@@ -747,4 +747,211 @@ If `people` is an `IQueryable<Person>`, the lambda is captured as an expression 
 ---
 
 
+---
+
+<html>
+<body>
+<h2>🧠 General Task-Based Async Programming</h2>
+<h3>1. <strong>What is the purpose of the <code inline="">async</code> and <code inline="">await</code> keywords in C#?</strong></h3>
+<ul>
+<li>
+<p><code inline="">async</code> marks a method as asynchronous.</p>
+</li>
+<li>
+<p><code inline="">await</code> tells the compiler to pause method execution until the awaited <code inline="">Task</code> completes.</p>
+</li>
+<li>
+<p>Together, they enable non-blocking, readable async code.</p>
+</li>
+</ul>
+<h3>2. <strong>Difference between <code inline="">Task</code>, <code inline="">Task&lt;T&gt;</code>, and <code inline="">void</code> in async methods?</strong></h3>
+<ul>
+<li>
+<p><code inline="">Task</code>: Asynchronous method that returns no value.</p>
+</li>
+<li>
+<p><code inline="">Task&lt;T&gt;</code>: Asynchronous method that returns a result of type <code inline="">T</code>.</p>
+</li>
+<li>
+<p><code inline="">void</code>: Used only for async event handlers; doesn't allow <code inline="">await</code> or exception handling from the caller.</p>
+</li>
+</ul>
+<h3>3. <strong>How does exception handling work in async methods?</strong></h3>
+<ul>
+<li>
+<p>Exceptions thrown in an <code inline="">async</code> method are captured in the <code inline="">Task</code>.</p>
+</li>
+<li>
+<p>They are rethrown when the <code inline="">Task</code> is awaited.</p>
+</li>
+</ul>
+<pre><code class="language-csharp">try { await MyAsync(); } 
+catch (Exception ex) { /* handle it */ }
+</code></pre>
+<h3>4. <strong>What happens if you forget to <code inline="">await</code> a Task?</strong></h3>
+<ul>
+<li>
+<p>The method runs asynchronously, but any exceptions will be <strong>lost</strong> unless the <code inline="">Task</code> is manually observed.</p>
+</li>
+<li>
+<p>This may lead to <strong>unobserved exceptions</strong> or untracked operations.</p>
+</li>
+</ul>
+<hr>
+<h3>5. <strong>How can you cancel an async operation in C#?</strong></h3>
+<ul>
+<li>
+<p>Use <code inline="">CancellationTokenSource</code> to issue cancellation.</p>
+</li>
+<li>
+<p>Pass <code inline="">CancellationToken</code> to methods and check it with <code inline="">.IsCancellationRequested</code> or <code inline="">.ThrowIfCancellationRequested()</code>.</p>
+</li>
+</ul>
+<h3>6. <strong>What happens if you cancel but never check the token?</strong></h3>
+<ul>
+<li>
+<p>The task <strong>won’t stop</strong>. Cancellation is <strong>cooperative</strong> in C# — the method must check the token and act accordingly.</p>
+</li>
+</ul>
+<h3>7. <strong>Difference between <code inline="">IsCancellationRequested</code> and <code inline="">ThrowIfCancellationRequested()</code>?</strong></h3>
+<ul>
+<li>
+<p><code inline="">IsCancellationRequested</code>: Returns <code inline="">true</code> if a cancellation was requested.</p>
+</li>
+<li>
+<p><code inline="">ThrowIfCancellationRequested()</code>: Throws <code inline="">OperationCanceledException</code> if cancellation was requested.</p>
+</li>
+</ul>
+<h3>8. <strong>How does ASP.NET Core support cancellation automatically?</strong></h3>
+<ul>
+<li>
+<p>It injects a <code inline="">CancellationToken</code> into controller actions.</p>
+</li>
+<li>
+<p>It is triggered when the client disconnects or cancels the HTTP request.</p>
+</li>
+</ul>
+<hr>
+<h3>9. <strong>Difference between <code inline="">Task.WhenAll</code> and <code inline="">Task.WaitAll</code>?</strong></h3>
+
+Feature | Task.WhenAll | Task.WaitAll
+-- | -- | --
+Type | Async (non-blocking) | Blocking
+Usage | await Task.WhenAll(...) | Task.WaitAll(...)
+Exceptions | Thrown on await | Thrown immediately
+
+
+<ul>
+<li>
+<p>Use <code inline="">WhenAll</code> in async code (e.g., ASP.NET).</p>
+</li>
+<li>
+<p><code inline="">WaitAll</code> can <strong>block threads</strong>, causing deadlocks in some environments.</p>
+</li>
+</ul>
+<h3>10. <strong>What happens when multiple tasks in <code inline="">WhenAll</code> throw exceptions?</strong></h3>
+<ul>
+<li>
+<p>The first exception is thrown when awaited.</p>
+</li>
+<li>
+<p>Other exceptions are stored in an <code inline="">AggregateException</code> accessible via <code inline="">.InnerExceptions</code>.</p>
+</li>
+</ul>
+<pre><code class="language-csharp">try
+{
+    await Task.WhenAll(tasks);
+}
+catch (Exception ex)
+{
+    var all = (ex as AggregateException)?.InnerExceptions;
+}
+</code></pre>
+<h3>11. <strong>Can you use <code inline="">Task.WhenAll</code> with <code inline="">Task&lt;T&gt;</code>?</strong></h3>
+<ul>
+<li>
+<p>Yes. It returns a <code inline="">Task&lt;T[]&gt;</code>, where each <code inline="">T</code> is a result from the individual tasks.</p>
+</li>
+</ul>
+<h3>12. <strong>Why might <code inline="">WaitAll()</code> cause a deadlock in UI or web apps?</strong></h3>
+<ul>
+<li>
+<p>Because it blocks the <strong>current thread</strong>, which may also be required by the async tasks to resume (especially in single-threaded contexts like UI).</p>
+</li>
+<li>
+<p>This leads to a <strong>deadlock</strong> — tasks wait for a thread that’s blocked waiting on them.</p>
+</li>
+</ul>
+<hr>
+<h3>13. <strong>Write an async method that fetches 3 URLs with cancellation:</strong></h3>
+<pre><code class="language-csharp">public async Task&lt;int&gt; FetchTotalLengthAsync(string[] urls, CancellationToken token)
+{
+    var client = new HttpClient();
+    var tasks = urls.Select(url =&gt; client.GetStringAsync(url, token));
+    var results = await Task.WhenAll(tasks);
+    return results.Sum(r =&gt; r.Length);
+}
+</code></pre>
+<h3>14. <strong>Refactor <code inline="">Task.WaitAll()</code> to <code inline="">Task.WhenAll()</code>:</strong></h3>
+<p><strong>Before:</strong></p>
+<pre><code class="language-csharp">Task.WaitAll(task1, task2);
+</code></pre>
+<p><strong>After:</strong></p>
+<pre><code class="language-csharp">await Task.WhenAll(task1, task2);
+</code></pre>
+<h3>15. <strong>Run 5 tasks with a 3-second timeout:</strong></h3>
+<pre><code class="language-csharp">public async Task RunWithTimeout()
+{
+    var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+    var tasks = Enumerable.Range(0, 5)
+        .Select(i =&gt; Task.Delay(5000, cts.Token)); // Simulate long tasks
+
+    try
+    {
+        await Task.WhenAll(tasks);
+    }
+    catch (OperationCanceledException)
+    {
+        Console.WriteLine("Tasks were cancelled due to timeout.");
+    }
+}
+</code></pre>
+<hr>
+<h2>🔥 Advanced/Bonus</h2>
+<h3>16. <strong>Difference: <code inline="">Task.Run()</code> vs <code inline="">StartNew()</code> vs <code inline="">async/await</code></strong></h3>
+<ul>
+<li>
+<p><code inline="">Task.Run()</code>: Schedules work on the thread pool (common for CPU-bound work).</p>
+</li>
+<li>
+<p><code inline="">Task.Factory.StartNew()</code>: More control but dangerous; use carefully (e.g., prefers CPU-bound with config).</p>
+</li>
+<li>
+<p><code inline="">async/await</code>: For I/O-bound non-blocking work (e.g., HTTP, file I/O).</p>
+</li>
+</ul>
+<h3>17. <strong>Difference between I/O-bound and CPU-bound tasks?</strong></h3>
+<ul>
+<li>
+<p><strong>I/O-bound</strong>: Waiting on external resources (e.g., file, DB, HTTP) — use <code inline="">async/await</code>.</p>
+</li>
+<li>
+<p><strong>CPU-bound</strong>: Heavy computation — use <code inline="">Task.Run()</code> to move work off main/UI thread.</p>
+</li>
+</ul>
+<h3>18. <strong>Why is <code inline="">.Wait()</code> or <code inline="">.Result</code> dangerous?</strong></h3>
+<ul>
+<li>
+<p>Blocks the calling thread.</p>
+</li>
+<li>
+<p>Can cause <strong>deadlocks</strong>, especially in UI/web apps.</p>
+</li>
+<li>
+<p>Should use <code inline="">await</code> instead.</p>
+</li>
+</ul>
+</body>
+</html>
+
 
